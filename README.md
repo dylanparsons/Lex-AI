@@ -101,17 +101,17 @@ To go back to hosted OpenAI, set `LLM_PROVIDER=openai`, `OPENAI_API_KEY=sk-...` 
 
 ## Uploading documents
 
-Use **Upload** in the Documents section, or drag files onto it. PDF, DOCX, TXT and MD files up to 15 MB are supported. Text is extracted on the server and saved under `backend/uploads/`, so uploads survive a restart.
+Use **Choose files** on the Documents page, or drag files onto the upload area. PDF, DOCX, TXT and MD files up to 15 MB are supported. Text is extracted on the server and saved under `backend/uploads/`, so uploads survive a restart.
 
 Scanned PDFs have no text layer and are rejected; run them through OCR first.
 
-**Analyze** runs on whatever the source filter shows, so pick **Uploaded** to analyze only your files. Each document gets a 0–100 risk score with a one-line summary, alongside the batch-level flags.
+The selector next to **Run analysis** picks what gets analyzed: all documents, only your uploaded files, or only the source feed. Each document gets a 0–100 risk score with a one-line summary, alongside the batch-level flags.
 
 Long files are trimmed to fit the model's context window. `LLM_CHAR_BUDGET` (default 14000 characters) is shared across the batch: short documents keep their full text and long ones split what's left. If you have the RAM, raise `OLLAMA_NUM_CTX` and `LLM_CHAR_BUDGET` together, for example 16384 and 40000.
 
 ## Audit log
 
-Every analysis is saved as JSON under `backend/logs/inference-logs/YYYY/MM/DD/`, including document titles, scores and flags. The **Audit Log** panel at the bottom of the dashboard lists past runs; click one to see its details. The viewer reads local logs only.
+Every analysis is saved as JSON under `backend/logs/inference-logs/YYYY/MM/DD/`, including document titles, scores and flags. The **Audit log** page lists past runs; click one to see its details. The viewer reads local logs only.
 
 ## AWS S3 setup (optional)
 

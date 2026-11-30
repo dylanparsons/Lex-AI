@@ -6,7 +6,7 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-export const fetchDocumentFeed = (limit = 6) =>
+export const fetchDocumentFeed = (limit = 10) =>
   api.get(`/documents/feed?limit=${limit}`).then((r) => r.data);
 
 export const fetchSources = () =>
@@ -42,5 +42,13 @@ export const fetchAuditLogs = (limit = 50) =>
 
 export const fetchAuditLog = (id) =>
   api.get(`/audit/logs/${id}`).then((r) => r.data);
+
+export const errorMessage = (e) => {
+  const detail = e?.response?.data?.detail;
+  if (typeof detail === "string") return detail;
+  if (e?.code === "ECONNABORTED") return "The request timed out.";
+  if (e?.response) return `Server error ${e.response.status}.`;
+  return "Can't reach the backend. Is uvicorn running on port 8000?";
+};
 
 export default api;

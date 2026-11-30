@@ -342,7 +342,14 @@ def analyze_documents(documents: List[Document], workflow: str, model: Optional[
 
 def list_models() -> dict:
     """Describe the active provider and, for Ollama, the locally installed models."""
-    info = {"provider": provider(), "default_model": default_model(), "models": [], "reachable": True}
+    info = {
+        "provider": provider(),
+        "default_model": default_model(),
+        "models": [],
+        "reachable": True,
+        "server": OLLAMA_BASE_URL if provider() == "ollama" else (os.getenv("OPENAI_BASE_URL") or "api.openai.com"),
+        "log_backend": os.getenv("LOG_BACKEND", "local").strip().lower(),
+    }
     if provider() == "ollama":
         try:
             r = httpx.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=5)

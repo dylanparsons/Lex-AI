@@ -1,4 +1,4 @@
-import random
+import hashlib
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -86,11 +86,15 @@ MOCK_DOCUMENTS = [
 ]
 
 
+def _stable_id(title: str) -> str:
+    return hashlib.sha1(title.encode()).hexdigest()[:8]
+
+
 def build_document(source_pool: dict, item: dict, time_offset_minutes: int = 0) -> Document:
     # timezone-aware so the ISO string ends in +00:00 and browsers convert it to local time
     ts = (datetime.now(timezone.utc) - timedelta(minutes=time_offset_minutes)).isoformat()
     return Document(
-        id=str(uuid.uuid4())[:8],
+        id=_stable_id(item["title"]),
         title=item["title"],
         source=source_pool["source"],
         doc_type=source_pool["doc_type"],
@@ -102,14 +106,17 @@ def build_document(source_pool: dict, item: dict, time_offset_minutes: int = 0) 
 
 
 @router.get("/feed", response_model=DocumentBatch, summary="Get latest documents across all sources")
-def get_feed(limit: int = Query(6, ge=1, le=20)):
+def get_feed(limit: int = Query(10, ge=1, le=20)):
+    """
+    Mock feed. Ids come from the title and ages are fixed, so a document keeps the
+    same id across polls and analysis results stay attached to the right row.
+    """
     docs = []
-    offset = 0
     for pool in MOCK_DOCUMENTS:
         for item in pool["items"]:
-            docs.append(build_document(pool, item, time_offset_minutes=offset))
-            offset += random.randint(5, 45)
-    random.shuffle(docs)
+            age = int(_stable_id(item["title"]), 16) % 600 + 5   # 5 min to ~10 h old
+            docs.append(build_document(pool, item, time_offset_minutes=age))
+    docs.sort(key=lambda d: d.published_at, reverse=True)
     return DocumentBatch(documents=docs[:limit], feed="mock-live")
 
 
